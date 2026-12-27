@@ -1,11 +1,16 @@
 # Jianghu of Shadows
 
-A playable wuxia-inspired 2D action-platformer based on [the project vision](docs/vision.md). Two hand-authored chapters form a connected journey:
+A wuxia action platformer built with TypeScript and Canvas. Guide a wandering swordsman through three connected chapters, collect jade seals and decide the fate of a river community.
 
-- **Chapter I — The Silent Pass:** misty mountain paths, sword combat, three enemy archetypes, a jade seal, a lantern checkpoint, and the Keeper of the Bell.
-- **Chapter II — Temple of Embers:** candlelit indoor galleries, twelve opponents including spear guards and chi-casting acolytes, timed furnace hazards, two checkpoints, a second jade seal, and the Ashen Abbot.
+- **The Silent Pass** takes you across mountain paths to the Keeper of the Bell.
+- **Temple of Embers** adds spear guards, acolytes, timed furnaces and the Ashen Abbot.
+- **Moonfall Crossing** leads through a flooded market to the Tide Marshal. Choose a vow, cross sinking skiffs or climb the roofs, and board the last ferry.
 
-Ring the first bell to continue into Chapter II. The chapter selector also lets you start either chapter directly for testing. Selecting another chapter starts a fresh journey; Restart restarts the current chapter.
+### Saving and replaying
+
+The chapter selector previews each route without changing your save. Choose **Continue journey** to restore your progress at the latest red lantern or the chapter entrance. Enemies you defeated stay down. The game also remembers your time, falls, seals, experience, gear and vow. Health and chi refill on return.
+
+There is one automatic save in this browser. If the browser blocks storage, it lasts for this tab only. Starting a different chapter or restarting asks before replacing the journey. A fresh start puts you at level one. Finish the third chapter to see the ending for your vow, or replay the ending from the chapter selector.
 
 ## Play online
 
@@ -35,18 +40,20 @@ playable game, including files that were uncommitted in the source directory.
 
 ## Run locally
 
-Requires Node.js 20.19+ or 22.12+.
+Use Node.js 24.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-Open the Local URL printed by Vite (default `http://localhost:5173`; Vite selects another port if occupied). Click **Enter the jianghu** to begin.
+Open the Local URL printed by Vite (default `http://localhost:5173/wuxai-game/`; Vite selects another port if occupied). Click **Enter the jianghu** to begin.
 
 ```sh
 npm run build  # Type-check and produce dist/
-npm test       # Physics, combat, checkpoint, and completion checks
+npm test       # Physics, combat, save recovery and complete runs with both vows
+npx playwright install --with-deps --only-shell chromium
+npm run test:e2e   # Build and exercise keyboard, touch and reloads on the Pages path
 ```
 
 ## Controls
@@ -54,17 +61,18 @@ npm test       # Physics, combat, checkpoint, and completion checks
 | Key | Action |
 | --- | --- |
 | A / D or left / right arrows | Move |
-| Space, W, or up arrow | Jump; press again for double jump |
+| Space, W, or up arrow | Jump, then press again for a double jump |
 | J | Light sword attack |
 | K | Heavy sword attack |
 | L | Parry (short timing window) |
-| Shift | Dash; costs 12 chi |
-| E | Chi wave; costs 35 chi |
-| F | Rest at a lantern / ring the bell |
+| Shift | Dash for 12 chi before equipment bonuses |
+| E | Chi wave for 35 chi |
+| F | Rest at a lantern or use the chapter exit |
+| 1 / 2 | Choose the Reed Watch or Storm Herons when prompted |
 | Escape | Pause / resume |
 | C | Character stats, inventory, and equipment |
 
-Compact layouts also provide touch buttons. Sound is optional; toggle it in the header. The controls and lore button explains combat and the route. Restart resets the chapter.
+Compact layouts provide touch buttons. The header has independent controls for music and sound effects, a guide to combat and the route, and fullscreen mode.
 
 ## The journey
 
@@ -74,7 +82,11 @@ Cross the gaps using double jumps and dashes. A jade seal waits on the elevated 
 
 Inside the temple, furnace grates glow for one second before erupting for one second, then cool for two seconds. Jump over them, dash through, or take the elevated galleries. Spear guards strike from further away; acolytes aim chi bolts at you. Their bolts can be parried back.
 
-The Ashen Abbot alternates aimed projectile volleys with a staff sweep that releases low waves in both directions. Jump the floor waves, reflect projectiles, and attack between telegraphs. Below half health, volleys gain two extra orbs and attacks accelerate. Rest at the two temple lanterns with F. Defeat the Abbot, then press F at the oath altar to complete the journey.
+The Ashen Abbot alternates aimed projectile volleys with a staff sweep that releases low waves in both directions. Jump the floor waves, reflect projectiles, and attack between telegraphs. Below half health, volleys gain two extra orbs and attacks accelerate. Rest at the two temple lanterns with F. Defeat the Abbot, then press F at the oath altar to continue to the river.
+
+Boatwoman Lin asks you to choose a vow. With the **Reed Watch**, a successful parry restores 12 health as well as chi. With the **Storm Herons**, a dash deals one light strike to each enemy you pass through. Your choice changes the final scene.
+
+Jump before a skiff sinks when its ropes flash gold. The route above the Silk Market leads to the third seal and the Moonwake Knot. Reavers carry the Reaver’s Saber. The Tide Marshal rushes across the quay, summons waterspouts and throws a returning blade. Leap over his rush, avoid marked water and parry the blade. Defeat him for the Tidecaller’s Mantle, then use F at the ferry.
 
 ## RPG progression
 
@@ -82,23 +94,17 @@ Every defeated enemy grants XP, displayed above their position. XP carries acros
 
 Press **C** or choose **Character** to pause and open your character screen. It shows current and maximum resources, attack damage, armor, chi regeneration, dash cost, XP, and journey records. Equip one weapon, one robe, and one charm. Inventory cards show each item's bonuses and the difference from your current equipment. Gear changes the character's robe and blade colors, as well as the combat stats. Swapping gear clamps resources to the new limits and never heals you.
 
-Loot is deterministic and goes directly into your inventory; equipping is manual. Repeated drops never duplicate an item. Swordsmen drop Riversteel Jian, archers drop Reedwoven Cloak, shades drop Wind Knot, spear guards drop Iron Brocade, and acolytes drop Ember Bead. The Keeper drops Moonkeeper's Jian, the Abbot drops Oath of Embers, and hidden jade seals grant Jade Pendant. Armor reduces damage by a flat amount, with a minimum of 1 damage per hit.
+Loot is deterministic and goes directly into your inventory; equipping is manual. Repeated drops never duplicate an item. Swordsmen drop Riversteel Jian, archers drop Reedwoven Cloak, shades drop Wind Knot, spear guards drop Iron Brocade, and acolytes drop Ember Bead. The Keeper drops Moonkeeper's Jian, the Abbot drops Oath of Embers, and the earlier jade seals grant Jade Pendant. Armor reduces damage by a flat amount, with a minimum of 1 damage per hit.
 
-XP, levels, inventory, and equipped items survive deaths and carry from Chapter I into Chapter II. Defeated enemies remain defeated after death and cannot award XP twice. Selecting a chapter, Restart, or Journey again starts fresh progression. Progress remains session-local and is cleared on reload.
+XP, levels, inventory and equipment survive deaths and carry across all three chapters. An enemy can award XP only once per journey.
 
 ## Implementation
 
-TypeScript, Vite, and Canvas 2D; no runtime game-engine dependencies. All scenery, characters, and combat effects are original procedural drawings. Characters have articulated legs and arms, idle breathing, trailing scarves, and distinct jump, landing, dash, sword, parry, hurt, and chi poses. Run cycles follow distance travelled; animation freezes when paused. Mountains, the monastery, distant bamboo, the playable world, and foreground foliage scroll at different speeds to convey depth. Optional effects use Web Audio. Google Fonts improve the page typography when online, with local system fallbacks. Gameplay needs no external images, accounts, or services.
+Gameplay runs in fixed 60 Hz steps. Canvas draws articulated characters, scenery, parallax layers and effects. Chapter illustrations, fonts, the optional score and synthesized effects are local. See [art and sound credits](docs/art-and-sound.md).
 
-- `src/game.ts`: game loop, input, combat, enemy behaviors, rendering, and sound.
-- `src/world.ts`: shared physics and collision helpers.
-- `src/chapters.ts`: chapter geometry, enemy spawns, checkpoints, hazards, and story metadata.
-- `src/temple.ts`: layered temple scenery, furnace timing, and flame effects.
-- `src/character.ts`: articulated character rig with movement-driven run cycles and action poses.
-- `src/progression.ts`: XP thresholds, level scaling, rewards, inventory, and equipment stats.
-- `src/character-screen.ts`: character stats, equipment comparisons, and inventory UI.
-- `src/main.ts`: page UI, overlays, touch controls, and game integration.
-- `src/style.css`: responsive presentation.
-- `tests/`: deterministic physics and gameplay checks.
-
-This is a first playable vertical slice. Faction choices, further chapters, and a music soundtrack remain future work. Progress is session-local; restarting or reloading starts a fresh chapter. The original vision is retained in `docs/vision.md`.
+- `src/game.ts` coordinates the simulation, combat and rendering.
+- `src/world.ts` and `src/chapters.ts` define physics, world geometry and encounters.
+- `src/pass.ts`, `src/temple.ts`, `src/river.ts` and `src/river-combat.ts` implement chapter scenery and hazards.
+- `src/character.ts`, `src/character-screen.ts`, `src/progression.ts` and `src/vows.ts` define animation, gear, rewards and abilities.
+- `src/main.ts`, `src/controls.ts` and `src/journey.ts` handle menus, input and versioned saves.
+- `tests/` includes a complete playthrough using normal game inputs. `e2e/` covers the production build in Chromium.

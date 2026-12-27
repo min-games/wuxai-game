@@ -1,2 +1,174 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#121b20"><meta name="description" content="A playable wuxia action-platformer. Cross the misty mountain pass, enter the Temple of Embers, and face the Ashen Abbot."><title>Jianghu of Shadows · Two Chapters</title></head><body><div id="app"></div><script type="module" src="/src/main.ts"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101513" />
+    <meta
+      name="description"
+      content="An illustrated wuxia action-platformer. Cross three chapters, master the blade, and choose who keeps the river's secrets."
+    />
+    <link rel="icon" type="image/svg+xml" href="./seal.svg" />
+    <title>Jianghu of Shadows</title>
+  </head>
+  <body data-state="title" data-chapter="1">
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6m0 6v6h-6M9 21H3v-6" /></symbol>
+      <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6" /></symbol>
+      <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" /></symbol>
+      <symbol id="waves" viewBox="0 0 24 24"><path d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12" /></symbol>
+      <symbol id="muted" viewBox="0 0 24 24"><path d="m16 10 5 5m-5 0 5-5" /></symbol>
+      <symbol id="notes" viewBox="0 0 24 24">
+        <path d="M9 17V6l11-2v11M9 9l11-2" />
+        <ellipse cx="6" cy="18" rx="3" ry="2.5" />
+        <ellipse cx="17" cy="16" rx="3" ry="2.5" />
+      </symbol>
+      <symbol id="book" viewBox="0 0 24 24">
+        <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
+      </symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="M2 12h19m-6-6 6 6-6 6" /></symbol>
+      <symbol id="lantern" viewBox="0 0 24 24">
+        <path d="M12 2v2M8 5h8M8 17h8m-4 1v4" />
+        <rect x="5" y="5" width="14" height="12" rx="5" />
+        <ellipse cx="12" cy="11" rx="3" ry="6" />
+      </symbol>
+      <symbol id="wanderer" viewBox="0 0 24 24">
+        <path d="m2 10 10-6 10 6H2Zm2 11q1-4 6-5m10 5q-1-4-6-5M8 10q0 6 4 6t4-6" />
+      </symbol>
+    </svg>
+    <header class="masthead">
+      <h1><img src="./seal.svg" alt="" width="38" height="40" /> Jianghu <i>of</i> Shadows</h1>
+      <div class="preferences">
+        <button id="music" aria-label="Music" aria-pressed="false" title="Music off">
+          <svg><use href="#notes" /></svg><span>Music</span>
+        </button>
+        <button id="sound" aria-label="Sound effects" aria-pressed="false" title="Sound effects off">
+          <svg>
+            <use href="#volume" />
+            <use id="volume-mark" href="#muted" /></svg
+          ><span>Sound</span>
+        </button>
+        <button id="guide" aria-label="Controls and lore">
+          <svg><use href="#book" /></svg><span>Controls &amp; lore</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="stage">
+      <section class="game-frame" aria-label="Jianghu of Shadows">
+        <canvas
+          id="game"
+          width="1280"
+          height="600"
+          tabindex="0"
+          aria-label="Battlefield. Move with A and D, jump with Space, attack with J or K, parry with L, dash with Shift, chi with E, interact with F, pause with Escape, equipment with C."
+        ></canvas>
+        <div id="overlay" class="overlay">
+          <div class="overlay-inner">
+            <div class="eyebrow">
+              <span id="chapter-label"></span><span class="rule"></span><span id="hanzi" lang="zh"></span>
+            </div>
+            <h2 id="scene-title"></h2>
+            <p id="scene-copy"></p>
+            <div id="record" hidden></div>
+            <div class="action-row">
+              <button id="start" class="primary">
+                <span>Enter the jianghu</span><svg><use href="#next" /></svg>
+              </button>
+              <button id="fresh" hidden>Start over</button>
+            </div>
+            <div id="vow-choices" role="group" aria-label="Choose a vow" hidden></div>
+          </div>
+        </div>
+        <div class="toast" id="toast" role="status"></div>
+        <button id="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen">
+          <svg><use href="#expand" /></svg>
+        </button>
+      </section>
+
+      <nav class="chapter-select" aria-label="Choose a chapter"></nav>
+
+      <section id="toolbar" aria-label="Journey controls" hidden>
+        <div class="location"><span id="location"></span><span id="objective"></span></div>
+        <div class="game-tools">
+          <button id="character">
+            <svg><use href="#wanderer" /></svg>Character <kbd>C</kbd><span id="character-level"></span>
+          </button>
+          <button id="pause">Pause <kbd>Esc</kbd></button>
+          <button id="restart">Restart</button>
+          <button id="chapters">Chapters</button>
+        </div>
+      </section>
+
+      <section class="touch-controls" aria-label="Touch controls">
+        <div class="move">
+          <button data-key="KeyA" aria-label="Move left">◀</button>
+          <button data-key="KeyD" aria-label="Move right">▶</button>
+        </div>
+        <div class="fight">
+          <button data-key="KeyF">Use</button><button data-key="KeyE">Chi</button>
+          <button data-key="KeyL">Parry</button><button data-key="ShiftLeft">Dash</button>
+          <button data-key="KeyK">Heavy</button><button data-key="KeyJ">Blade</button>
+          <button data-key="Space">Jump</button>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="Keyboard controls">
+        <div><kbd>A</kbd><kbd>D</kbd>Move</div>
+        <div><kbd>Space</kbd>Double jump</div>
+        <div><kbd>J</kbd><kbd>K</kbd>Light / heavy</div>
+        <div><kbd>L</kbd>Parry</div>
+        <div><kbd>Shift</kbd>Dash</div>
+        <div><kbd>E</kbd>Chi wave</div>
+        <div><kbd>F</kbd>Interact</div>
+      </section>
+      <div class="save-status">
+        <svg><use href="#lantern" /></svg><span id="save-info" aria-live="polite"></span>
+      </div>
+      <dialog id="confirm" aria-labelledby="confirm-title">
+        <h2 id="confirm-title">Start over?</h2>
+        <p id="confirm-copy"></p>
+        <form method="dialog" class="action-row">
+          <button value="cancel" autofocus>Keep journey</button>
+          <button class="primary" value="fresh">Start fresh</button>
+        </form>
+      </dialog>
+      <dialog id="guide-dialog" aria-labelledby="guide-title">
+        <button id="close-guide" class="close" aria-label="Close controls">×</button>
+        <div class="eyebrow">The way of the wanderer</div>
+        <h2 id="guide-title">Read the blade</h2>
+        <p>
+          <b>Move</b> with A / D or the arrows. Tap Space, W or ↑ twice to double jump. Dash through danger
+          with Shift. Use the matching buttons on a touch screen.
+        </p>
+        <p>
+          <b>Fight</b> with J for a quick cut, K for a heavy stroke. Parry with L just before an amber strike
+          to restore chi and stagger the attacker. You can send projectiles back. Fire a chi wave with E for
+          35 chi.
+        </p>
+        <p>
+          <b>Rest</b> beside a red lantern with F or Use. Return here after a fall or a reload with full
+          health and chi. Your equipment, defeats, seals and vows save on this device. C opens Character.
+          Escape pauses or resumes.
+        </p>
+        <h3>The Silent Pass</h3>
+        <p>
+          The bell once warned the valley of raids. Now the Keeper guards its silence. Seek jade above the
+          broken path, defeat him, then use F at the bell.
+        </p>
+        <h3>Temple of Embers</h3>
+        <p>
+          Jump the glowing furnaces or climb the galleries. Reflect the Abbot’s volleys, jump his low waves,
+          and recover the ledger at the altar.
+        </p>
+        <h3>Moonfall Crossing</h3>
+        <p>
+          Choose whom to serve. Jump when the skiff ropes flash gold. The market roofs hide a charm. Leap over
+          the Marshal’s rush, move clear of the waterspouts and parry his returning blade. Use F at the last
+          ferry.
+        </p>
+      </dialog>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

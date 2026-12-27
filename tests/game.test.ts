@@ -14,7 +14,18 @@ test('temple lantern recovery respawns enemies on their original gallery heights
 test('furnaces hurt during eruption and can be crossed with a dash',()=>{const g=game();g.selectChapter(2);g.start();g.player.x=1400;g.player.y=426;g.clock=1.2;g.update(1/60);assert.equal(g.player.hp,82);g.player.hp=100;g.player.inv=0;g.player.dash=.15;g.player.x=1400;g.player.y=426;g.update(1/60);assert.equal(g.player.hp,100);});
 test('Abbot alternates aimed volleys and low waves, with denser volleys in fury',()=>{const g=game();g.selectChapter(2);g.start();const boss=g.boss;g.player.x=boss.x-250;boss.wind=.01;boss.cycle=0;g.update(1/60);assert.equal(g.shots.length,3);assert.ok(g.shots.some(s=>(s.vy??0)!==0));g.shots=[];boss.wind=.01;boss.cycle=1;boss.stun=0;g.update(1/60);assert.equal(g.shots.length,2);assert.ok(g.shots.every(s=>s.y===452));assert.ok(g.shots[0].vx*g.shots[1].vx<0);g.shots=[];boss.hp=100;boss.wind=.01;boss.cycle=2;boss.stun=0;g.update(1/60);assert.equal(g.shots.length,5);});
 test('temple chi projectiles can be parried back with their vertical velocity reversed',()=>{const g=game();g.selectChapter(2);g.start();g.player.x=110;g.player.y=426;g.player.parry=.2;g.shots=[{x:115,y:440,w:20,h:20,vx:120,vy:50,life:2,friendly:false,damage:17}];g.update(1/60);assert.equal(g.player.hp,100);assert.equal(g.shots[0].friendly,true);assert.equal(g.shots[0].vx,-120);assert.equal(g.shots[0].vy,-50);});
-test('the final altar requires the Abbot, then completes the journey',()=>{const g=game();g.selectChapter(2);g.start();g.player.x=g.level.exit;g.press('KeyF');g.update(1/60);assert.equal(g.state,'playing');g.boss.dead=true;g.press('KeyF');g.update(1/60);assert.equal(g.state,'won');g.start();assert.equal(g.chapter,1);assert.equal(g.state,'playing');assert.equal(g.enemies.length,8);});
+test('the altar requires the Abbot, then carries the journey to a choice at the crossing',()=>{
+ const g=game();g.selectChapter(2);g.start();
+ g.player.x=g.level.exit;g.press('KeyF');g.update(1/60);
+ assert.equal(g.state,'playing');
+ g.hitEnemy(g.boss,999);g.equip('ashen-jian');g.press('KeyF');g.update(1/60);
+ assert.equal(g.state,'chapter-complete');
+ g.start();
+ assert.equal(g.chapter,3);assert.equal(g.state,'vow');
+ assert.equal(g.progression.equipped.weapon,'ashen-jian');
+ assert.equal(g.progression.totalXP,240);assert.equal(g.player.hp,g.progression.stats.maxHealth);
+ assert.ok(g.chooseVow('reed'));assert.equal(g.state,'playing');
+});
 test('restarting a chapter-complete or won screen restarts the selected chapter',()=>{const g=game();g.setState('chapter-complete');g.reset();g.start();assert.equal(g.chapter,1);g.selectChapter(2);g.setState('won');g.reset();g.start();assert.equal(g.chapter,2);});
 test('a defeated enemy pays XP once, grants loot, and triggers a level-up effect',()=>{const g=game();g.progression.gainXP(60);g.player.hp=15;g.hitEnemy(g.enemies[0],999);assert.equal(g.progression.level,2);assert.equal(g.progression.xp,10);assert.equal(g.player.hp,112);assert.equal(g.player.chi,108);assert.ok(g.levelUpTimer>0);assert.equal(g.rewardTexts[0].text,'+30 XP');assert.equal(g.progression.inventory.has('river-jian'),true);g.hitEnemy(g.enemies[0],999);assert.equal(g.progression.totalXP,90);assert.equal(g.progression.kills,1);});
 test('equipped weapons affect the actual sword hit, not just displayed stats',()=>{const g=game();g.progression.discover('river-jian');g.equip('river-jian');g.player.x=600;g.player.y=426;g.player.grounded=true;g.press('KeyJ');g.update(1/60);g.update(1/30);g.update(1/30);assert.equal(g.enemies[0].hp,38);});

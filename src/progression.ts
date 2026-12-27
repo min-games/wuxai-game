@@ -22,6 +22,9 @@ export const equipment = {
   'ember-bead':{name:'Ember Bead',slot:'charm',rarity:'fine',description:'A warm bead holding the acolytes’ inner fire.',bonus:{maxChi:18,chiDamage:7},color:'#ecb06e'},
   'jade-pendant':{name:'Jade Pendant',slot:'charm',rarity:'fine',description:'The hidden seal becomes a well of inner power.',bonus:{maxChi:24,chiRegen:.5},color:'#b4dab4'},
   'ashen-jian':{name:'Oath of Embers',slot:'weapon',rarity:'legendary',description:'The Abbot’s final gift: a blade for the road ahead.',bonus:{lightDamage:10,heavyDamage:16,chiDamage:8},color:'#ffc391'},
+  'wake-knot':{name:'Moonwake Knot',slot:'charm',rarity:'legendary',description:'A knot tied high above the market, where the river cannot reach.',bonus:{chiRegen:1.2,dashCost:-4},color:'#8ee4ef'},
+  'reed-sabre':{name:'Reaver’s Saber',slot:'weapon',rarity:'fine',description:'A river blade that cuts deep at speed.',bonus:{lightDamage:9,heavyDamage:5},color:'#accdfb'},
+  'tide-mantle':{name:'Tidecaller’s Mantle',slot:'robe',rarity:'legendary',description:'The Marshal’s silks, lined with silver scales.',bonus:{maxHealth:40,armor:5},color:'#72bccd'},
 } as const satisfies Record<string,Item>;
 export const slots:EquipmentSlot[]=['weapon','robe','charm'];
 export const statNames:Record<keyof Stats,string>={maxHealth:'Max health',maxChi:'Max chi',lightDamage:'Light damage',heavyDamage:'Heavy damage',chiDamage:'Chi damage',armor:'Armor',chiRegen:'Chi / second',dashCost:'Dash chi cost'};
@@ -29,7 +32,8 @@ export const MAX_LEVEL=8;
 export const xpRequired=(level:number)=>80+(level-1)*40;
 export const enemyRewards:Record<EnemyKind,{xp:number;drop:ItemId}>={
  swordsman:{xp:30,drop:'river-jian'},archer:{xp:25,drop:'reed-cloak'},shade:{xp:35,drop:'wind-knot'},
- spear:{xp:45,drop:'iron-brocade'},acolyte:{xp:40,drop:'ember-bead'},boss:{xp:150,drop:'moon-jian'},abbot:{xp:240,drop:'ashen-jian'},
+ spear:{xp:45,drop:'iron-brocade'},acolyte:{xp:40,drop:'ember-bead'},reaver:{xp:52,drop:'reed-sabre'},
+ boss:{xp:150,drop:'moon-jian'},abbot:{xp:240,drop:'ashen-jian'},marshal:{xp:320,drop:'tide-mantle'},
 };
 export class Progression {
  level=1;xp=0;totalXP=0;kills=0;
